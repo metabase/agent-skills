@@ -8,7 +8,7 @@ A data app is a React app built into one bundle, which Metabase serves at `/apps
 
 ## 2. What the app reads
 
-An app's questions read only the Library: tables published to its Data collection, the segments and measures on those tables, and metrics in its Metrics collection. Metabase refuses any other question in an app's collection, and refuses a question based on another question, even one in the app's collection: every question starts from a published table, in one stage, with no explicit joins and no custom expressions. Its writes are table actions on its published tables, in its own collection, never SQL actions (`mb skills get data-app-actions`).
+An app's questions read only the Library: tables published to its Data collection, the segments and measures on those tables, and metrics in its Metrics collection. Metabase refuses any other question in an app's collection, and refuses a question based on another question, even one in the app's collection: every question starts from a published table, in one stage, with no explicit joins and no custom expressions. Its writes are table actions on its published tables, in its own collection, never SQL actions (`mb skills get data-app-actions`). A call to an outside service is an HTTP action (section 4).
 
 - **Without the Library** (`mb library get --json` fails), the app has nothing it may read: stop and say so.
 - **Before the first question**, every table the app reads is in the Library: its source tables, the tables it reaches through a foreign key, the tables behind its segments and measures, and the tables of the columns Metabase shows in place of a foreign key. Every metric it aggregates is in the Library too, and built on a published table: a metric on a model can't be used in a question that starts from a table. A missing one goes back through rde's pipeline (`../SKILL.md`, Route): `../playbooks/build-semantic-layer.md`, with clean tables first when the source is raw. Never create a definition ad hoc to unblock the UI.
@@ -34,9 +34,13 @@ Follow the CLI's skills, each read when the work reaches it:
 | `src/metabase.schema.ts`, questions in `src/metabase.queries.ts`, the read hooks, charts | `data-app-data` |
 | Filter controls and date ranges | `data-app-filters` |
 | A write in `src/metabase.actions.ts`: a form, an update, a delete | `data-app-actions` |
+| A call to an outside service (post to Slack, read Linear, the company's own API): calling an HTTP action | `data-app-actions` |
+| Writing an HTTP action the instance lacks | `http-action` |
 | Layout, theme, pages, what the sandbox blocks | `data-app-ui` |
 
 A data action runs only where its database's **Data actions** toggle is on (Admin > Databases > <database>), set per instance and never synced. Turning it on lets anyone with access to the database's actions write to it, so ask first, then run `mb db set-data-actions <db-id> true` on the instance you build on; in staging, tell the user to turn it on in production too. When the instance you build on uses production's database, with no staging copy, every action run there writes real rows: say so before running one, and recommend a staging copy.
+
+An HTTP action is a call Metabase sends to an outside service for the app. One the instance lacks is rde's work, never the app's: write it as the skill for writing an HTTP action says (use skill discovery), a file under `collections/data_actions/` that calls a service, a built-in one (Slack, Linear) or a file under `services/` written for the backend. Commit it with the app on the job branch, and list its entity id in the app's `allowed_http_actions`. The service's secrets and variables are kept by each instance, never by git: set them with the user as that skill says, on the instance you build on and on production, and name each one still not set in the hand-back, with a secret's allowed origin. When skill discovery finds no skill for writing an HTTP action, this Metabase has no HTTP actions: stop and say so.
 
 ## 5. Reaching production
 
