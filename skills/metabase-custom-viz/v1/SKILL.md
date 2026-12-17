@@ -87,8 +87,9 @@ is unavailable, run build yourself.
 - `known-mistakes.md` — bugs with symptoms, fixes, detectors
 - `sandbox-restrictions.md` — what the sandbox blocks at runtime
 - `operations.md` — dev server, connecting Metabase, installing the
-  packaged viz (upload or Git-synced repository), reading a question,
-  renaming, user edits
+  packaged viz, reading a question, renaming, user edits
+- `git-install.md` — installing through a Git-synced repository; read
+  only when `operations.md` picks that route
 - `fix-log-rules.md` — format and rules of `.claude/fix-log.md`
 
 ## State

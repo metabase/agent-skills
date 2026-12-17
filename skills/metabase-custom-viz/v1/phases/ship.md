@@ -14,7 +14,6 @@ Read: `references/operations.md`, `references/project.md`.
 2. Ask the user to stop the dev server, then run `npm run build`. Build fails → show the
    error verbatim and stop; no auto-recovery.
 3. Install: pick the route in `operations.md`, Installing the packaged
-   viz. Git → run its steps. Upload → hand off the archive path, the
-   requirements from Connecting Metabase, the upload steps and the docs
-   link. Never tell the user to upload in Admin on a read-only
-   Git-synced instance.
+   viz. Git → follow `references/git-install.md`. Upload → hand off the
+   archive path, the requirements from Connecting Metabase, the upload
+   step and the docs link.
