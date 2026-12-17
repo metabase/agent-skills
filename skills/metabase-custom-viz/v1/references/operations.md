@@ -1,7 +1,7 @@
 # Operations
 
-For the main agent only: dev server, Metabase connection, reading a
-question, renaming, user edits.
+For the main agent only: dev server, Metabase connection, installing
+the packaged viz, reading a question, renaming, user edits.
 
 ## Dev server
 
@@ -58,11 +58,91 @@ off it — the tooltip disappears; click a mark — the drill menu opens;
 switch to the dark theme — everything stays readable; put it on a
 dashboard and resize the window — it keeps the card's size.
 
-Packaged, on any Metabase with the token, Cloud included: open
-`<metabase>/admin/settings/custom-visualizations`, Add a visualization,
-upload the `.tgz`, then step 2.
+A read-only Git-synced Metabase (Installing the packaged viz) registers
+no dev server: dev mode needs another instance.
+
+Packaged, on any Metabase with the token, Cloud included: Installing
+the packaged viz, then step 2.
 
 Docs: https://www.metabase.com/docs/latest/developers-guide/custom-visualizations
+
+## Installing the packaged viz
+
+Two routes. Since Metabase 67 a custom visualization is Git-synced
+content, like a dashboard or a data app.
+
+- **Git** — the instance syncs its content from a Git repository and is
+  read-only (often a protected main branch). A viz changes only in the
+  repository there: Admin refuses the upload with "You don't have
+  permissions to do that." Never send the user to upload on such an
+  instance.
+- **Upload** — every other instance. On a Git-synced instance that is
+  not read-only the upload works, and the viz then shows among the
+  changes to push from Metabase.
+
+Git when any holds: the project sits in the synced repository
+(`git rev-parse --show-toplevel` has `collections/`, `data_apps/` or
+`custom_viz_plugins/`); the viz is for a data app in one; the user says
+the instance is Git-synced or read-only; an upload failed with that
+message. None holds and nothing says otherwise → Upload, and name the
+Git route in one line in case the upload is refused.
+
+### Upload
+
+Open `<metabase>/admin/settings/custom-visualizations`, Add a
+visualization, upload the `.tgz`.
+
+### Git
+
+`<archive>` is the `.tgz` from `npm run build`. `<repo>` is the synced
+repository's working tree; not on disk → ask the user for its path.
+`<dir>` is the directory in
+`<repo>/custom_viz_plugins/` whose `custom_viz_plugin.yaml` holds this
+viz's `identifier`; none → `<repo>/custom_viz_plugins/<slug>`, `<slug>`
+being `<plugin name>` lowercased with every character outside `a-z0-9`
+turned into `_` (`calendar-heatmap` → `calendar_heatmap`), the name an
+export from Metabase gives it.
+
+1. In `<repo>`, start a branch from the up-to-date synced branch. Never
+   commit to the synced branch itself.
+2. Replace the bundle with the archive's files. The archive holds
+   exactly what Metabase reads: `metabase-plugin.json`, `dist/index.js`
+   and the icon under `dist/assets/`. Never copy the project's own
+   `metabase-plugin.json`: only the packed one carries `sdk.version`.
+
+   ```bash
+   rm -rf "<dir>/dist" "<dir>/metabase-plugin.json"
+   mkdir -p "<dir>" && tar -xzf "<archive>" -C "<dir>"
+   ```
+
+   The project root is `<dir>` itself (source kept beside the bundle) →
+   skip the `rm`, and check that `.gitignore` does not hide `dist/`.
+
+3. Write `<dir>/custom_viz_plugin.yaml`. `files` is every path of
+   `tar -tzf "<archive>" | sort`; `identifier` is `<plugin name>`,
+   same case:
+
+   ```yaml
+   files:
+   - dist/assets/icon.svg
+   - dist/index.js
+   - metabase-plugin.json
+   identifier: <plugin name>
+   serdes/meta:
+   - model: CustomVizPlugin
+   ```
+
+4. Show the user the branch and `git status`, and get their yes before
+   the commit and the push: this publishes to a shared repository.
+   Commit only `custom_viz_plugin.yaml` and the paths in `files`, push
+   the branch, and open a pull request, or hand the branch over when
+   you can't.
+5. Tell the user the viz reaches Metabase once the pull request is
+   merged and the instance pulls: by itself with "Pull changes
+   automatically" on, otherwise an admin runs "Pull changes now".
+
+A new viz arrives enabled. Removing `<dir>` in the repository removes
+the viz from the instance on the next pull.
 
 ## Reading a question
 
