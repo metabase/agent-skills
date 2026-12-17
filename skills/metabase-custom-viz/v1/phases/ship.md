@@ -3,7 +3,8 @@
 Executor: main agent.
 Input: none.
 Output: `<plugin name>-<plugin version>.tgz` (`operations.md`), then
-the viz installed through Git or upload instructions.
+either the viz committed to the synced repository or upload
+instructions.
 
 Read: `references/operations.md`, `references/project.md`.
 

@@ -71,21 +71,23 @@ Docs: https://www.metabase.com/docs/latest/developers-guide/custom-visualization
 Two routes. Since Metabase 67 a custom visualization is Git-synced
 content, like a dashboard or a data app.
 
-- **Git** — the instance syncs its content from a Git repository and is
-  read-only (often a protected main branch). A viz changes only in the
-  repository there: Admin refuses the upload with "You don't have
-  permissions to do that." Never send the user to upload on such an
-  instance.
-- **Upload** — every other instance. On a Git-synced instance that is
-  not read-only the upload works, and the viz then shows among the
-  changes to push from Metabase.
+- **Git** — the instance syncs its content from a Git repository and
+  keeps it read-only: the whole instance, or only its synced branch
+  (often a protected main). A viz changes only in the repository
+  there: Admin refuses the upload with "You don't have permissions to
+  do that." Never send the user to upload on such an instance.
+- **Upload** — every other instance. On a Git-synced instance that
+  accepts the upload, the viz then shows among the changes to push from
+  Metabase.
 
-Git when any holds: the project sits in the synced repository
-(`git rev-parse --show-toplevel` has `collections/`, `data_apps/` or
-`custom_viz_plugins/`); the viz is for a data app in one; the user says
-the instance is Git-synced or read-only; an upload failed with that
-message. None holds and nothing says otherwise → Upload, and name the
-Git route in one line in case the upload is refused.
+Git when any holds: the user says the instance is Git-synced or
+read-only; an upload failed with that message; the project sits inside
+a synced repository (`git rev-parse --show-toplevel` has
+`custom_viz_plugins/`, `data_apps/` or `collections/`). Only the last
+one holds → confirm the route and the repository with the user before
+writing anything: other repositories have such directories too. None
+holds → Upload, and name the Git route in one line in case the upload
+is refused.
 
 ### Upload
 
@@ -96,16 +98,25 @@ visualization, upload the `.tgz`.
 
 `<archive>` is the `.tgz` from `npm run build`. `<repo>` is the synced
 repository's working tree; not on disk → ask the user for its path.
-`<dir>` is the directory in
-`<repo>/custom_viz_plugins/` whose `custom_viz_plugin.yaml` holds this
-viz's `identifier`; none → `<repo>/custom_viz_plugins/<slug>`, `<slug>`
-being `<plugin name>` lowercased with every character outside `a-z0-9`
-turned into `_` (`calendar-heatmap` → `calendar_heatmap`), the name an
-export from Metabase gives it.
+`<dir>`, first match wins:
 
-1. In `<repo>`, start a branch from the up-to-date synced branch. Never
+- the directory in `<repo>/custom_viz_plugins/` whose
+  `custom_viz_plugin.yaml` holds this viz's `identifier`;
+- the project root, when its parent is `<repo>/custom_viz_plugins`
+  (source kept beside the bundle);
+- `<repo>/custom_viz_plugins/<plugin name>`, any `/` or `@` in the name
+  turned into `_`.
+
+Metabase identifies the viz by the YAML, not by the directory name.
+
+1. Check before writing: `tar -tzf "<archive>"` lists
+   `metabase-plugin.json` and `dist/index.js`, and `<dir>` is a full
+   path under `<repo>/custom_viz_plugins/`. Either fails → stop.
+2. In `<repo>`: uncommitted changes outside `<dir>` → stop and ask.
+   Ask the user which branch the instance syncs (default: the remote's
+   default branch), update it, and start a new branch from it. Never
    commit to the synced branch itself.
-2. Replace the bundle with the archive's files. The archive holds
+3. Replace the bundle with the archive's files. The archive holds
    exactly what Metabase reads: `metabase-plugin.json`, `dist/index.js`
    and the icon under `dist/assets/`. Never copy the project's own
    `metabase-plugin.json`: only the packed one carries `sdk.version`.
@@ -115,29 +126,31 @@ export from Metabase gives it.
    mkdir -p "<dir>" && tar -xzf "<archive>" -C "<dir>"
    ```
 
-   The project root is `<dir>` itself (source kept beside the bundle) →
-   skip the `rm`, and check that `.gitignore` does not hide `dist/`.
-
-3. Write `<dir>/custom_viz_plugin.yaml`. `files` is every path of
+   `<dir>` is the project root → skip the `rm`: the build already wrote
+   `dist/`, and extracting only swaps in the packed manifest.
+4. Write `<dir>/custom_viz_plugin.yaml`. `files` is every path of
    `tar -tzf "<archive>" | sort`; `identifier` is `<plugin name>`,
-   same case:
+   same case, quoted:
 
    ```yaml
    files:
    - dist/assets/icon.svg
    - dist/index.js
    - metabase-plugin.json
-   identifier: <plugin name>
+   identifier: "<plugin name>"
    serdes/meta:
    - model: CustomVizPlugin
    ```
 
-4. Show the user the branch and `git status`, and get their yes before
+5. Show the user the branch and `git status`, and get their yes before
    the commit and the push: this publishes to a shared repository.
-   Commit only `custom_viz_plugin.yaml` and the paths in `files`, push
-   the branch, and open a pull request, or hand the branch over when
-   you can't.
-5. Tell the user the viz reaches Metabase once the pull request is
+   Commit `custom_viz_plugin.yaml` and the paths in `files`, added with
+   `git add -f`: the scaffold's `.gitignore` hides `dist/`, and a viz
+   pulled without `dist/index.js` lands in error. `<dir>` is the
+   project root → ask whether to commit the source too. Push the
+   branch and open a pull request, or hand the branch over when you
+   can't.
+6. Tell the user the viz reaches Metabase once the pull request is
    merged and the instance pulls: by itself with "Pull changes
    automatically" on, otherwise an admin runs "Pull changes now".
 
