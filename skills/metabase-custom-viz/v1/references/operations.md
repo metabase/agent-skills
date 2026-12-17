@@ -128,19 +128,25 @@ Metabase identifies the viz by the YAML, not by the directory name.
 
    `<dir>` is the project root → skip the `rm`: the build already wrote
    `dist/`, and extracting only swaps in the packed manifest.
-4. Write `<dir>/custom_viz_plugin.yaml`. `files` is every path of
-   `tar -tzf "<archive>" | sort`; `identifier` is `<plugin name>`,
-   same case, quoted:
+4. Write `<dir>/custom_viz_plugin.yaml`, character for character as
+   an export from Metabase writes it: these three keys in this order,
+   no quotes, no comments, one newline at the end. `files` is every
+   path of `tar -tzf "<archive>" | sort`; `identifier` is
+   `<plugin name>`, same case. Only a name YAML would not read as a
+   string (`2024`, `true`, `null`) takes single quotes.
 
    ```yaml
    files:
    - dist/assets/icon.svg
    - dist/index.js
    - metabase-plugin.json
-   identifier: "<plugin name>"
+   identifier: <plugin name>
    serdes/meta:
    - model: CustomVizPlugin
    ```
+
+   Any other spelling still imports, but the instance then counts the
+   viz as a local change that isn't pushed and refuses its next pull.
 
 5. Show the user the branch and `git status`, and get their yes before
    the commit and the push: this publishes to a shared repository.
