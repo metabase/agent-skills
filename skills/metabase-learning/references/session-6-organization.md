@@ -155,7 +155,7 @@ this, and where do you find it?
 ## Common Gotchas
 - Models look like tables in the question picker — there's a small icon to distinguish them.
 - Deleting a Model that other Questions depend on will break those Questions.
-- Segments and measures are managed in Admin → Table Metadata (or Data Studio); Metrics now live in collections, created via + New → Metric.
+- Segments and measures are managed in Data Studio; Metrics now live in collections, created via + New → Metric.
 - Segments and measures are shared by everyone using that table, so create them deliberately.
 - Collection permissions are inherited by sub-collections by default — plan your structure first.
 - Pinning doesn't change permissions — pinned items are still subject to the same access rules.
