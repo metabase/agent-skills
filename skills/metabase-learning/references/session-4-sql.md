@@ -44,7 +44,7 @@ WHERE created_at >= '2024-01-01' AND created_at < '2025-01-01'
 GROUP BY 1
 ORDER BY 1;
 
--- Accounts that converted from trial (not possible in the query builder without a Model)
+-- Accounts that converted from trial (two filters, so the query builder can do this too)
 SELECT id, first_name, last_name, plan, trial_ends_at, created_at
 FROM accounts
 WHERE trial_converted = true

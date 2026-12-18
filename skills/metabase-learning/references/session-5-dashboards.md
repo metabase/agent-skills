@@ -46,7 +46,25 @@
 - **Text card**: full Markdown — use to explain what a chart shows, link to a related
   dashboard, or add context ("Revenue includes refunds; net revenue is on the Finance dashboard")
 
-### 6. Dashboard Filters — The Key Power Feature
+### 6. Dashboard Tabs
+- Tabs split a busy dashboard into pages, e.g. an "Overview" tab with KPIs and a "Details"
+  tab with tables, so viewers aren't scrolling through 20 cards
+- In edit mode, click **+** next to the tab bar to add a tab; double-click a tab's name to
+  rename it. Each card belongs to one tab, and you can move a card to another tab from its
+  edit-mode icons
+- Dashboard filters sit above the tabs and can be wired to cards on any tab. The wiring
+  rule below still applies: a card only responds if it's wired
+
+### 7. Documents (related, but not a dashboard)
+- A **document** is a page of rich text that can embed live charts from saved questions,
+  like a written report with real data in it. Create one with **+ New → Document**; it
+  saves to a collection like any other item
+- Inside a document, insert a chart from a saved question (or build one on the spot) and
+  write around it; people can comment on the document
+- Rule of thumb: a dashboard is for monitoring and exploring with filters; a document is
+  for explaining — a weekly write-up, a launch review, a decision memo
+
+### 8. Dashboard Filters — The Key Power Feature
 A single filter widget that controls multiple cards simultaneously.
 
 **Example: Date Range filter on a Sales Dashboard**
@@ -65,7 +83,7 @@ A single filter widget that controls multiple cards simultaneously.
 **Critical rule**: A card only responds to a filter if you explicitly wire it up.
 Unwired cards show unfiltered data regardless of what the filter is set to.
 
-### 7. Auto-refresh and Sharing
+### 9. Auto-refresh and Sharing
 - **Auto-refresh**: dashboard's **three-dots (…) menu** → Auto-refresh → 1, 5, 10, 15, 30, 60 min intervals — useful for live ops displays. (Before Metabase 64 this was a clock icon in the header.)
 - **Public link**: anyone can view without logging in (admin must enable this feature)
 - **Embed**: embed in internal tools or external websites. Admins set this up in the
@@ -92,7 +110,12 @@ Unwired cards show unfiltered data regardless of what the filter is set to.
 **Q4.** What's the difference between a text card and a heading card?
 > **A:** A heading card is a simple bold title. A text card supports full Markdown — paragraphs, bullet points, links, and richer formatting for adding context around charts.
 
-**Q5.** Your ops team wants a dashboard showing live order volume on a TV screen in the office. What do you set up?
+**Q5.** Your dashboard has grown to 18 cards and people complain they can't find anything.
+What can you do without building a second dashboard?
+> **A:** Split it into tabs (e.g. Overview, Details), moving related cards onto each tab.
+> Filters still sit above the tabs and can be wired to cards on any tab.
+
+**Q6.** Your ops team wants a dashboard showing live order volume on a TV screen in the office. What do you set up?
 > **A:** Enable Auto-refresh from the dashboard's three-dots menu — set it to every 1–5 minutes so the displayed data stays current without anyone manually refreshing.
 
 ---

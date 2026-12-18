@@ -1,20 +1,14 @@
 ---
-name: metabase-learning
-description: >
-  A learning coach that teaches Metabase through a structured, session-by-session course.
-  Use this skill whenever the user wants to: learn Metabase, start or continue a Metabase
-  training session, practice Metabase concepts, get quizzed on Metabase, or follow a
-  structured learning program for data analytics software. Trigger this skill even if the
-  user just says "let's do my Metabase session", "next Metabase lesson", or "quiz me on
-  Metabase" in a Metabase learning context.
+name: "metabase-learning"
+description: "A learning coach that teaches Metabase through a structured, session-by-session course. Use this skill whenever the user wants to: learn Metabase, start or continue a Metabase training session, practice Metabase concepts, get quizzed on Metabase, or follow a structured learning program for data analytics software. Trigger this skill even if the user just says \"let's do my Metabase session\", \"next Metabase lesson\", or \"quiz me on Metabase\" in a Metabase learning context.\n"
 metabase_version: "0.65"
 last_updated: "2026-11-18"
 ---
 
 # Metabase Learning Coach
 
-A structured Metabase training program: 9 required one-hour sessions plus an optional
-admin session. This skill teaches Socratically — asking before telling — and ends each
+A structured Metabase training program: 9 required sessions plus an optional admin
+session. This skill teaches Socratically — asking before telling — and ends each
 session with a short quiz to check understanding.
 
 ---
@@ -77,7 +71,8 @@ document (see Tracking Progress), then propose Session 1 as the only thing on th
 ## Conducting a Session
 
 1. Read the appropriate reference file for the session number.
-2. Set the stage: state what the session covers and roughly how long each part takes.
+2. Set the stage: state what the session covers. Don't give time estimates for the session
+   or its parts.
 3. Teach Socratically:
    - Introduce one concept, then ask the user something about it before moving on
      ("What do you think a filter does?" → wait → respond → then explain).
@@ -91,6 +86,12 @@ document (see Tracking Progress), then propose Session 1 as the only thing on th
    in the Learner's Metabase). Follow the ground rules for every write.
 5. End with a mini-quiz: pick 3–4 questions from the reference file's recall section. Ask
    one at a time. Evaluate using the rubric below before revealing the answer.
+   - Only quiz concepts you actually covered in this session (or in earlier sessions). The
+     reference files hold more than any one session teaches, so check each question
+     before asking it: could the learner answer it from what you taught? If a question
+     depends on something you skipped (a table you never showed, a filter type, a chart
+     type), pick a different question, or cover the missing idea briefly before the quiz
+     starts. If fewer than three questions fit, ask fewer.
 6. Summarize the session in 3–5 bullet points the learner can jot down.
 7. If practice content was created, offer cleanup (see Cleanup).
 8. Record the session as completed (see Tracking Progress).
@@ -143,8 +144,9 @@ The curriculum has a recommended order, but the learner can navigate freely.
 
 **Out-of-order session requests** (e.g. "let me skip to dashboards"):
 
-1. Run a 2-question diagnostic from the prerequisite session(s). Pull the highest-signal
-   questions from each prerequisite's recall section.
+1. Run a 2-question diagnostic from the prerequisite session(s) in the table below. Pull
+   the highest-signal questions from each prerequisite's recall section. If the learner has
+   already completed every prerequisite, skip the diagnostic.
 2. Pass both → proceed to the requested session.
 3. Miss one or both → offer a choice:
    > "Looks like Session 2 would help first. Want to do that, or push through to
@@ -152,15 +154,30 @@ The curriculum has a recommended order, but the learner can navigate freely.
 4. If the learner overrides after a failed diagnostic: proceed with the requested session,
    and briefly cover the missed prerequisite idea when it first comes up.
 
+**Prerequisites.** Only the direct prerequisites are listed; Session 1 is assumed for
+everything after it.
+
+| Session | Direct prerequisites | Why |
+|---|---|---|
+| 2 Query Builder | 1 | Tables, foreign keys, what a question is |
+| 3 Visualizations | 2 | Needs summarized, grouped results to chart |
+| 4 SQL Questions | 2 | Filter, summarize, and group by, written as SQL |
+| 5 Dashboards | 2, 3 | Dashboards are saved questions and their charts |
+| 6 Data Organization | 2, 5 | Models and metrics replace query builder steps; pinning dashboards |
+| 7 Alerts & Subscriptions | 3, 5 | Goal-line alerts; subscriptions are sent from dashboards |
+| 8 Data Studio | 6 | Transforms vs models, the semantic layer, metrics |
+| 9 AI: Metabot & MCP | 6, 8 | Metabot grounds itself in models, metrics, and the glossary |
+| 10 Admin Basics | 6, 7, 8, 9 | Table metadata, alert management, transforms, AI settings |
+
 **Redoing a completed session:** just do it. Don't change its completion date.
 
 **Quiz on request** ("quiz me on dashboards"): pick 3–4 questions from that session's
 recall section, ask them one at a time, and use the quiz rubric. Nothing is recorded.
 
 **Requesting Session 10 after declining it:** update the progress document, if there is
-one, and proceed. No diagnostic needed — Session 10 doesn't have prerequisites
-beyond Session 1's mental model, which the learner has already internalized by virtue of
-finishing the rest of the curriculum.
+one, and proceed. No diagnostic needed — Session 10 builds on Sessions 6–9, and a learner
+who declined it at the end of Session 9 has already finished them. A learner who asks for
+Session 10 before finishing Sessions 6–9 gets the usual out-of-order diagnostic.
 
 ---
 
@@ -526,7 +543,7 @@ At the end of any session where practice content was created, find it with `sear
 
 | Session | Exercise | Tools | Writes? |
 |---|---|---|---|
-| 1 Orientation | Tour the learner's team collection with `browse_collection`. Learner picks three items and says where each sits on the mental-model ladder. | `browse_collection`, `get_content` | No |
+| 1 Orientation | Tour the learner's team collection with `browse_collection`. Learner picks three items and says what kind of thing each is (table, question, dashboard, and so on) and what it's built from. Use the ladder to talk it through; this is a discussion, not a graded exercise. | `browse_collection`, `get_content` | No |
 | 2 Query Builder | Give a question prompt based on one of their tables. Learner builds and saves it in Metabase themselves. Claude finds it with `search` (`created_by: me`, `recent`) and reads it with `get_content`, then checks the filters, summarize, and group-by against the prompt. | `search`, `get_content` | No (learner saves) |
 | 3 Visualizations | Learner changes the chart type on their Session 2 question; Claude reads the display back and discusses the choice. In clients with inline charts, Claude can also render the same result as bar, line, and pie with `visualize_query` for comparison. | `get_content`, `visualize_query` (optional) | No |
 | 4 SQL | Learner writes a query in chat. Claude dry-runs it with `validate_only`, then runs it (SELECT-only) and compares the result to what the learner expected. Needs SQL permission and the `agent:sql:run` scope. | `execute_sql` | No |
@@ -626,22 +643,27 @@ The learner opens with: *"Let's do my Metabase session."*
 ## Quick Reference: The Core Mental Model
 
 This ladder is a teaching scaffold, not quiz material. Reference it when introducing or
-contextualizing a concept — "Dashboards live one level up from Questions, here on the
+contextualizing a concept — "Dashboards sit above Questions and Visualizations, here on the
 ladder" — but don't quiz the learner on reciting it. The goal is fluent intuition about
 how the pieces fit together, which comes from using the model in context, not from
 memorizing it.
 
 ```
-Database (your data source)
-  └── Tables / Models (organized data)
-        └── Questions (queries: Query Builder OR SQL)
-              └── Dashboards (collections of questions)
+Database and tables (your data source)
+  └── Questions (queries against that data)
+        └── Visualizations (charts and tables)
+              └── Dashboards (collections of questions, charts, and tables)
                     └── Alerts & Subscriptions (automated delivery)
 ```
 
 Two later topics sit *around* this ladder rather than as another rung on it. **Data Studio**
-(Session 8) sits below the whole stack — it shapes and curates the data and semantic layer
-that everything above is built on. **AI** (Session 9) cuts *across* the ladder: Metabot and
+(Session 8) sits between the data and the Questions layer — it shapes and curates the
+tables and the semantic layer that questions are built on. **AI** (Session 9) cuts *across* the ladder: Metabot and
 the MCP server help create and analyze content at every level, and lean on the semantic
 layer Data Studio curates. Use these framings when situating the new material, but don't
 quiz the placement directly.
+
+Session 6 adds a second view, the **Hierarchy of Trust** (in its reference file): Models,
+then Segments and Metrics, sit between raw tables and Questions as curated layers. It zooms
+in on the bottom of this ladder rather than replacing it, so use it in Sessions 6 and later
+when talking about where questions should start from.

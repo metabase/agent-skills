@@ -125,7 +125,14 @@ If a learner can't find something under Admin → Tools, it's almost certainly i
 user's sessions, or every active session — useful when a laptop goes missing. **API key
 usage** shows how each key is used, which keys are stale, and which calls are failing.
 
-### 8a. Other Admin Changes in Metabase 65
+### 8. Two-Factor Authentication
+- People can turn on 2FA for themselves under **Your account → Authentication**.
+- As of Metabase 64, admins can **require** 2FA, either immediately or by a set date, under
+  **Admin → Authentication → Overview → Two-factor authentication**. People without it get
+  prompted to set it up.
+- The same page lists who is and isn't enrolled.
+
+### 9. Other Admin Changes in Metabase 65
 - **Test connection**: the database connection form has a Test connection button, so you
   can check credentials before saving.
 - **SSO setup** pages (JWT, SAML, LDAP, OIDC) share one layout: provider settings, then
@@ -138,13 +145,6 @@ usage** shows how each key is used, which keys are stale, and which calls are fa
   Metabot settings (see Session 9).
 - **Per-group MCP tool access** (Pro/Enterprise) is under Admin > AI > Usage controls > MCP
   tools access (see Session 9).
-
-### 8. Two-Factor Authentication
-- People can turn on 2FA for themselves under **Your account → Authentication**.
-- As of Metabase 64, admins can **require** 2FA, either immediately or by a set date, under
-  **Admin → Authentication → Overview → Two-factor authentication**. People without it get
-  prompted to set it up.
-- The same page lists who is and isn't enrolled.
 
 ---
 
