@@ -9,7 +9,10 @@ wins:
 - the directory in `<repo>/custom_viz_plugins/` whose
   `custom_viz_plugin.yaml` has this viz's `identifier`
 - the project root, when it already sits in `<repo>/custom_viz_plugins/`
-- `<repo>/custom_viz_plugins/<plugin name>`, `/` and `@` turned into `_`
+- `<repo>/custom_viz_plugins/<slug>`: `<plugin name>` in lower case,
+  each `/` turned into `__SLASH__`, then everything but letters,
+  digits, `_` and `.` turned into `_` (`@acme/heat-map` →
+  `_acme__SLASH__heat_map`)
 
 1. Stop unless `tar -tzf "<archive>"` lists `metabase-plugin.json` and
    `dist/index.js`, and `<repo>` has no uncommitted changes outside
@@ -25,14 +28,16 @@ wins:
    mkdir -p "<dir>" && tar -xzf "<archive>" -C "<dir>"
    ```
 
-4. Write `<dir>/custom_viz_plugin.yaml` exactly as below, `files` being
-   `tar -tzf "<archive>" | sort`. No quotes, no comments: another
+4. Write `<dir>/custom_viz_plugin.yaml` exactly as below. `<icon>` is
+   `"icon"` in `metabase-plugin.json`; no icon → leave that line out.
+   No comments, and no quotes but one case: `<plugin name>` starts with
+   `@` → single quotes, `identifier: '@acme/heat-map'`. Another
    spelling imports, but leaves the instance with an unpushed change
    that blocks its next pull.
 
    ```yaml
    files:
-   - dist/assets/icon.svg
+   - dist/assets/<icon>
    - dist/index.js
    - metabase-plugin.json
    identifier: <plugin name>
@@ -43,7 +48,9 @@ wins:
 5. Show the user the branch and `git status` and get their yes: this
    publishes to a shared repository. Commit the YAML and the paths in
    `files`, added with `git add -f` since the scaffold ignores `dist/`.
-   Push, then open a pull request or hand the branch over.
+   `<dir>` is the project root → the source lives in `<repo>` too:
+   commit it with them, whatever `.gitignore` lets through, never the
+   `.tgz`. Push, then open a pull request or hand the branch over.
 6. Tell the user the viz arrives, enabled, once the branch is merged
    and the instance pulls: "Pull changes automatically", or an admin's
    "Pull changes now".

@@ -68,12 +68,16 @@ Docs: https://www.metabase.com/docs/latest/developers-guide/custom-visualization
 
 ## Installing the packaged viz
 
-Since Metabase 67 a custom viz is Git-synced content. Two routes:
+Since Metabase 67 a custom viz is Git-synced content. Check the
+instance's version before picking a route: `"tag"` under `"version"` in
+`curl -sf <metabase>/api/session/properties` (public, no login), e.g.
+`v1.67.2` is 67. No answer → ask the user. Below 67 → Upload, always.
+Two routes:
 
-- **Git** — the instance is Git-synced and read-only (all of it, or its
-  synced branch). Admin refuses the upload there with "You don't have
-  permissions to do that.", so never send the user to upload: follow
-  `git-install.md`.
+- **Git** — 67 or later, and the instance is Git-synced and read-only
+  (all of it, or its synced branch). Admin refuses the upload there
+  with "You don't have permissions to do that.", so never send the user
+  to upload: follow `git-install.md`.
 - **Upload** — every other instance: open
   `<metabase>/admin/settings/custom-visualizations`, Add a
   visualization, upload the `.tgz`.
