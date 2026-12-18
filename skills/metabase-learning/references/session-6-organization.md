@@ -72,7 +72,22 @@ was formerly called "Data Model"). On Pro/Enterprise, prefer managing segments i
 Studio** (Session 8). Once defined, users see "Business Accounts" in the filter dropdown
 instead of having to reconstruct the conditions every time.
 
-### 5. Metrics — Reusable Aggregations
+**For learners who aren't admins:** they can't open Table Metadata or Data Studio, so teach
+segments from the user's side. Start a question from a table that has segments, open the
+filter menu, and point out the segments listed there. Opening an existing segment's
+definition (or reading it through MCP with `get_content`) shows what it filters for.
+
+### 5. Measures — Reusable Aggregations on a Table
+A measure is to Summarize what a segment is to Filter: a saved aggregation attached to a
+table (e.g. "Net revenue" = Sum of Total minus Sum of Tax on Orders). It appears in the
+Summarize menu whenever someone starts a question from that table. Measures are managed in
+the same place as segments, so most learners will only ever use them, not create them.
+
+How measures differ from metrics (next section): a metric is its own item that lives in a
+collection, can be browsed, and can go straight onto a dashboard. A measure is a building
+block that belongs to one table.
+
+### 6. Metrics — Reusable Aggregations
 A Metric is a saved Summarize definition — ensures everyone uses the same calculation.
 
 **Examples from the sample DB:**
@@ -101,7 +116,7 @@ go to its **Dimensions** tab to curate the list:
 - Rename and reorder dimensions so the list reads well ("Order date" instead of
   "Created_At").
 
-### 6. The Hierarchy of Trust
+### 7. The Hierarchy of Trust
 ```
 Raw Tables (anyone queries anything)
   → Models (curated, clean starting points)
@@ -140,7 +155,8 @@ this, and where do you find it?
 ## Common Gotchas
 - Models look like tables in the question picker — there's a small icon to distinguish them.
 - Deleting a Model that other Questions depend on will break those Questions.
-- Segments are managed in Admin → Table Metadata (or Data Studio); Metrics now live in collections, created via + New → Metric.
+- Segments and measures are managed in Data Studio; Metrics now live in collections, created via + New → Metric.
+- Segments and measures are shared by everyone using that table, so create them deliberately.
 - Collection permissions are inherited by sub-collections by default — plan your structure first.
 - Pinning doesn't change permissions — pinned items are still subject to the same access rules.
 - Metrics and models stopped auto-pinning in Metabase 64. If a learner expects a new metric to appear at the top of the collection, it won't until they pin it.

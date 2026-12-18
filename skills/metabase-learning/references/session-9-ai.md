@@ -153,6 +153,9 @@ Things worth knowing about how they behave:
   `validate_only`, which checks the request without running or saving it.
 - **`execute_sql` can change data.** It runs whatever SQL it's given, so an UPDATE or
   DELETE really happens. This is why `agent:sql:run` is its own scope.
+- **Saving SQL questions.** Running SQL needs native query permission in Metabase plus the
+  `agent:sql:run` scope. Saving a SQL question through MCP also needs an admin to turn on
+  the `mcp-execute-sql-enabled` setting.
 - **Row limits.** Queries return 100 rows by default, up to 2,000.
 - **Monitoring.** On Pro and Enterprise, admins can see MCP usage, clients, and errors in
   **Monitor > AI Auditing > MCP analytics**.
