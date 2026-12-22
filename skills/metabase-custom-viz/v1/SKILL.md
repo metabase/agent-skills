@@ -1,6 +1,6 @@
 ---
 name: metabase-custom-viz
-description: Build, change, debug, and package Metabase custom visualizations — React plugins made with `@metabase/custom-viz` and uploaded to Metabase as a `.tgz`. Use when the user asks to create a custom visualization or chart type for Metabase, scaffold one with `npx @metabase/custom-viz init`, change its look, settings, drills or tooltips, fix it when it renders wrong or the host console shows `blocked API call` or `blocked createElement`, connect it to a local Metabase, or package it for upload.
+description: Build, change, debug, and package Metabase custom visualizations — React plugins made with `@metabase/custom-viz`, packaged as a `.tgz`, and installed by upload or through a Git-synced repository. Use when the user asks to create a custom visualization or chart type for Metabase, scaffold one with `npx @metabase/custom-viz init`, change its look, settings, drills or tooltips, fix it when it renders wrong or the host console shows `blocked API call` or `blocked createElement`, connect it to a local Metabase, package it, or install it on a Metabase that is Git-synced or refuses the upload.
 metadata:
   version: v1
 ---
@@ -86,8 +86,10 @@ is unavailable, run build yourself.
 - `api-contract.md` — host behavior the types cannot express
 - `known-mistakes.md` — bugs with symptoms, fixes, detectors
 - `sandbox-restrictions.md` — what the sandbox blocks at runtime
-- `operations.md` — dev server, connecting Metabase, reading a question,
-  renaming, user edits
+- `operations.md` — dev server, connecting Metabase, installing the
+  packaged viz, reading a question, renaming, user edits
+- `git-install.md` — installing through a Git-synced repository; read
+  only when `operations.md` picks that route
 - `fix-log-rules.md` — format and rules of `.claude/fix-log.md`
 
 ## State
@@ -105,7 +107,8 @@ Route:
   viz built yet) and the user wants a viz → **Create**
 - Change, new setting, restyle, rename → iterate
 - Misbehavior report → debug
-- "ship it", "package it", "build the archive" → **Ship**
+- "ship it", "package it", "build the archive", "install it", "add it
+  to the repository" → **Ship**
 - Question about the viz, the API or the setup → answer from the
   references and the code; no phase
 
